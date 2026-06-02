@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeonCase Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#lab" aria-label="NeonCase Lab">
+        <span class="brand-mark">N</span>
+        <span>
+          <strong>NeonCase Lab</strong>
+          <small>навчальний симулятор шансів</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Навігація">
+        <button type="button" data-scroll="cases">Кейси</button>
+        <button type="button" data-scroll="inventory">Інвентар</button>
+        <button type="button" data-scroll="analytics">Аналітика</button>
+      </nav>
+
+      <div class="wallet" aria-live="polite">
+        <img class="wallet-icon" src="https://api.iconify.design/openmoji/coin.svg" alt="" aria-hidden="true">
+        <div>
+          <span>Баланс</span>
+          <strong id="balanceValue">0 CR</strong>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-band" id="lab">
+        <div class="hero-copy">
+          <h1>NeonCase Lab</h1>
+          <p>
+            Інтерактивна лабораторія кейсів: roll-аудит, очікувана вартість,
+            контракти обміну, місії та інвентар із віртуальними кредитами.
+          </p>
+          <div class="hero-actions">
+            <button class="primary-btn" type="button" id="heroOpenBtn">Відкрити кейс</button>
+            <button class="ghost-btn" type="button" data-scroll="analytics">Перевірити шанси</button>
+          </div>
+        </div>
+
+        <div class="case-modal" id="caseModal" aria-hidden="true">
+          <div class="modal-backdrop" data-close-case-modal></div>
+          <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="activeCaseName">
+            <button class="modal-close" type="button" id="caseModalClose" aria-label="Закрити вікно">×</button>
+
+            <div class="lab-stage" aria-label="Панель відкриття кейса">
+              <div class="stage-topline">
+                <div>
+                  <span class="section-kicker">Активний кейс</span>
+                  <h2 id="activeCaseName">Inferno Archive</h2>
+                </div>
+                <div class="price-pill">
+                  <span>Ціна</span>
+                  <strong id="activeCasePrice">0 CR</strong>
+                </div>
+              </div>
+
+              <div class="case-display">
+                <div class="case-visual" id="caseVisual" aria-hidden="true">
+                  <span></span>
+                </div>
+                <div class="case-details">
+                  <p id="activeCaseDescription"></p>
+                  <div class="case-metrics">
+                    <span id="caseVolatility">balanced</span>
+                    <span id="caseExpected">EV 0 CR</span>
+                    <span id="caseReturn">RTP 0%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reel-shell" id="reelShell">
+                <div class="reel-marker" aria-hidden="true"></div>
+                <div class="reel-track" id="reelTrack"></div>
+              </div>
+
+              <div class="action-row">
+                <button class="primary-btn" type="button" id="openBtn">Відкрити</button>
+                <button class="secondary-btn" type="button" id="openFiveBtn">Відкрити x5</button>
+                <button class="secondary-btn" type="button" id="simulateBtn">Симуляція x100</button>
+              </div>
+
+              <div class="drop-output" id="dropOutput">
+                <span>Останній дроп</span>
+                <strong>Ще не було відкриттів</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Статистика">
+        <article class="stat-card">
+          <span>Відкрито</span>
+          <strong id="statOpenings">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Витрачено</span>
+          <strong id="statSpent">0 CR</strong>
+        </article>
+        <article class="stat-card">
+          <span>Вартість інвентарю</span>
+          <strong id="statInventory">0 CR</strong>
+        </article>
+        <article class="stat-card">
+          <span>Найкращий дроп</span>
+          <strong id="statBest">-</strong>
+        </article>
+      </section>
+
+      <section class="content-band" id="cases">
+        <div class="section-heading">
+          <span class="section-kicker">Колекції</span>
+          <h2>Кейси з різним ризиком</h2>
+        </div>
+        <div class="case-grid" id="caseGrid"></div>
+      </section>
+
+      <section class="split-band" id="missions">
+        <div class="mission-panel">
+          <div class="section-heading compact">
+            <span class="section-kicker">Прогрес</span>
+            <h2>Місії</h2>
+          </div>
+          <div class="mission-list" id="missionList"></div>
+        </div>
+
+        <div class="contract-panel">
+          <div class="section-heading compact">
+            <span class="section-kicker">Обмін</span>
+            <h2>Контракт апгрейду</h2>
+          </div>
+          <div class="contract-state">
+            <span id="contractHint">Оберіть 5 предметів однакової рідкості.</span>
+            <strong id="contractCount">0 / 5</strong>
+          </div>
+          <div class="contract-actions">
+            <button class="secondary-btn" type="button" id="contractBtn" disabled>Створити дроп</button>
+            <button class="ghost-btn" type="button" id="sellSelectedBtn" disabled>Продати обране</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-band" id="inventory">
+        <div class="section-heading">
+          <span class="section-kicker">Склад</span>
+          <h2>Інвентар</h2>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-field">
+            <span>Пошук</span>
+            <input type="search" id="inventorySearch" placeholder="Назва або модель">
+          </label>
+          <label class="select-field">
+            <span>Рідкість</span>
+            <select id="rarityFilter"></select>
+          </label>
+          <label class="select-field">
+            <span>Сортування</span>
+            <select id="sortMode">
+              <option value="newest">Нові спочатку</option>
+              <option value="value">За ціною</option>
+              <option value="rarity">За рідкістю</option>
+              <option value="name">За назвою</option>
+            </select>
+          </label>
+          <button class="danger-btn" type="button" id="resetBtn">Скинути прогрес</button>
+        </div>
+
+        <div class="inventory-grid" id="inventoryGrid"></div>
+        <p class="empty-state" id="emptyInventory">Інвентар порожній. Відкрийте кейс, щоб отримати перший предмет.</p>
+      </section>
+
+      <section class="analytics-band" id="analytics">
+        <div class="section-heading">
+          <span class="section-kicker">Математика</span>
+          <h2>Аналітика шансів</h2>
+        </div>
+
+        <div class="analytics-layout">
+          <div class="chart-panel">
+            <div class="panel-title">
+              <h3>Розподіл активного кейса</h3>
+              <span id="auditSeed">seed: -</span>
+            </div>
+            <div class="odds-chart" id="oddsChart"></div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="panel-title">
+              <h3>Історія відкриттів</h3>
+              <span id="lastRoll">roll: -</span>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="panel-title">
+              <h3>Симулятор серії</h3>
+              <span id="simulationSummary">-</span>
+            </div>
+            <div class="simulation-grid" id="simulationGrid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>NeonCase Lab працює лише з віртуальними кредитами та створений як навчальний проект.</span>
+      <span>HTML + CSS + JavaScript, localStorage, weighted random, remote CS2 item images.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js" defer></script>
+</body>
+</html>
